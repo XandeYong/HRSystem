@@ -1,0 +1,14 @@
+{
+  "name": "hr-system-tools",
+  "version": "1.0.0",
+  "description": "Utility tools for HR System",
+  "private": true,
+  "scripts": {
+    "generate-hashes": "node generate-password-hashes.js",
+    "hash": "node generate-password-hashes.js"
+  },
+  "dependencies": {
+    "bcrypt": "^5.1.1"
+  }
+}
+

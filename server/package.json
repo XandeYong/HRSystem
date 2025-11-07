@@ -1,0 +1,47 @@
+{
+  "name": "ihub-agency-server",
+  "version": "1.0.0",
+  "description": "Express.js backend API for iHub Agency HR System",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "prisma:generate": "prisma generate",
+    "prisma:db:pull": "prisma db pull",
+    "prisma:studio": "prisma studio",
+    "test": "node test/test-api.js",
+    "test:axios": "node test/test-api-with-axios.js",
+    "test:admin": "node test/test-admin-api.js",
+    "test:employee": "node test/test-employee-api.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "axios": "^1.13.2",
+    "bcrypt": "^5.1.1",
+    "connect-pg-simple": "^9.0.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "express-validator": "^7.2.0",
+    "helmet": "^8.0.0",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "^5.0.2",
+    "@types/connect-pg-simple": "^7.0.2",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/express-session": "^1.17.10",
+    "@types/node": "^22.10.5",
+    "axios-cookiejar-support": "^6.0.4",
+    "prisma": "^5.22.0",
+    "tough-cookie": "^5.1.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.7.2"
+  }
+}

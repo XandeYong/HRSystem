@@ -1,0 +1,269 @@
+// Prisma Schema for iHub Agency HR System
+// Generated from existing PostgreSQL database
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model CompanySettings {
+  id            Int       @id @default(autoincrement())
+  name          String    @default("iHub Agency") @db.VarChar(255)
+  email         String?   @db.VarChar(255)
+  address       String?   @db.Text
+  startTime     DateTime  @default(dbgenerated("'09:00:00'::time without time zone")) @map("start_time") @db.Time(6)
+  endTime       DateTime  @default(dbgenerated("'18:00:00'::time without time zone")) @map("end_time") @db.Time(6)
+  lateThreshold Int       @default(15) @map("late_threshold")
+  timezone      String?   @default("Asia/Bangkok") @db.VarChar(50)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("company_settings")
+}
+
+model Department {
+  id              Int       @id @default(autoincrement())
+  name            String    @db.VarChar(255)
+  description     String?   @db.Text
+  customWorkHours Boolean   @default(false) @map("custom_work_hours")
+  timezone        String?   @default("GMT+7") @db.VarChar(50)
+  startTime       DateTime? @map("start_time") @db.Time(6)
+  endTime         DateTime? @map("end_time") @db.Time(6)
+  lateThreshold   Int?      @map("late_threshold")
+  workingDays     String?   @default("Mon,Tue,Wed,Thu,Fri") @map("working_days") @db.VarChar(100)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  employment      Employment[]
+  @@map("department")
+}
+
+model Account {
+  id              Int       @id @default(autoincrement())
+  email           String    @unique @db.VarChar(255)
+  passwordHash    String    @map("password_hash") @db.VarChar(255)
+  role            String    @db.VarChar(20) // 'admin' or 'employee'
+  employeeId      String?   @unique @map("employee_id") @db.VarChar(50)
+  status          String    @default("active") @db.VarChar(20) // 'active', 'inactive', 'suspended'
+  resetCode       String?   @map("reset_code") @db.VarChar(10)
+  resetCodeExpiry DateTime? @map("reset_code_expiry") @db.Timestamptz(6)
+  lastLogin       DateTime? @map("last_login") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  accountDetail      AccountDetail?
+  employment         Employment?
+  emergencyContacts  EmergencyContact[]
+  salaries           Salary[]
+  paymentInfos       PaymentInfo[]
+  attendances        Attendance[]
+  leaveRequests      LeaveRequest[] @relation("AccountLeaveRequests")
+  reviewedLeaveRequests LeaveRequest[] @relation("ReviewedBy")
+  leaveBalances      LeaveBalance[]
+
+  @@index([email])
+  @@index([role])
+  @@index([employeeId])
+  @@index([status])
+  @@map("account")
+}
+
+model AccountDetail {
+  id           Int       @id @default(autoincrement())
+  accountId    Int       @unique @map("account_id")
+  fullName     String    @map("full_name") @db.VarChar(255)
+  phone        String?   @db.VarChar(50)
+  dateOfBirth  DateTime? @map("date_of_birth") @db.Date
+  nationality  String?   @db.VarChar(100)
+  country      String?   @db.VarChar(100)
+  city         String?   @db.VarChar(100)
+  address      String?   @db.Text
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account      Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@map("account_detail")
+}
+
+model Employment {
+  id             Int       @id @default(autoincrement())
+  accountId      Int       @unique @map("account_id")
+  departmentId   Int?      @map("department_id")
+  position       String?   @db.VarChar(255)
+  joinDate       DateTime? @map("join_date") @db.Date
+  employmentType String?   @default("Full-time") @map("employment_type") @db.VarChar(50)
+  workLocation    String?   @default("On-site") @map("work_location") @db.VarChar(50)
+  workType       String?   @default("Office") @map("work_type") @db.VarChar(50)
+  level          String?   @default("Junior") @db.VarChar(50)
+  status         String?   @default("Active") @db.VarChar(50)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account        Account    @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  department     Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  @@index([accountId])
+  @@index([departmentId])
+  @@index([level])
+  @@index([status])
+  @@map("employment")
+}
+
+model EmergencyContact {
+  id         Int       @id @default(autoincrement())
+  accountId  Int       @map("account_id")
+  name       String    @db.VarChar(255)
+  relation  String    @db.VarChar(100)
+  phone      String    @db.VarChar(50)
+  email      String?   @db.VarChar(255)
+  address    String?   @db.Text
+  isPrimary  Boolean   @default(true) @map("is_primary")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account    Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([isPrimary])
+  @@map("emergency_contact")
+}
+
+model Salary {
+  id                Int       @id @default(autoincrement())
+  accountId         Int       @map("account_id")
+  baseSalary        Decimal   @map("base_salary") @db.Decimal(12, 2)
+  currency          String    @default("USD") @db.VarChar(10)
+  transportAllowance Decimal  @default(0) @map("transport_allowance") @db.Decimal(10, 2)
+  mealAllowance     Decimal   @default(0) @map("meal_allowance") @db.Decimal(10, 2)
+  housingAllowance  Decimal   @default(0) @map("housing_allowance") @db.Decimal(10, 2)
+  otherAllowances   Decimal   @default(0) @map("other_allowances") @db.Decimal(10, 2)
+  effectiveDate     DateTime  @default(now()) @map("effective_date") @db.Date
+  endDate           DateTime? @map("end_date") @db.Date
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account           Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([effectiveDate])
+  @@index([endDate])
+  @@map("salary")
+}
+
+model PaymentInfo {
+  id                Int       @id @default(autoincrement())
+  accountId        Int       @map("account_id")
+  paymentMethod     String    @default("Bank Transfer") @map("payment_method") @db.VarChar(50)
+  bankName          String?   @map("bank_name") @db.VarChar(255)
+  bankAccountNumber String?   @map("bank_account_number") @db.VarChar(100)
+  bankAccountName   String?   @map("bank_account_name") @db.VarChar(255)
+  swiftCode         String?   @map("swift_code") @db.VarChar(50)
+  branchName        String?   @map("branch_name") @db.VarChar(255)
+  branchAddress     String?   @map("branch_address") @db.Text
+  isPrimary         Boolean   @default(true) @map("is_primary")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account           Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@index([accountId])
+  @@index([isPrimary])
+  @@map("payment_info")
+}
+
+model Attendance {
+  id        Int       @id @default(autoincrement())
+  accountId Int      @map("account_id")
+  date      DateTime  @db.Date
+  clockIn   DateTime? @map("clock_in") @db.Time(6)
+  clockOut  DateTime? @map("clock_out") @db.Time(6)
+  status    String    @default("Present") @db.VarChar(50)
+  notes     String?   @db.Text
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account   Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, date])
+  @@index([accountId])
+  @@index([date])
+  @@index([accountId, date])
+  @@index([status])
+  @@map("attendance")
+}
+
+model Leave {
+  id                  Int       @id @default(autoincrement())
+  level               String    @db.VarChar(50)
+  type                String    @db.VarChar(255)
+  officeDays          Int       @map("office_days")
+  description         String?   @db.Text
+  requiresAdvanceNotice Boolean @default(true) @map("requires_advance_notice")
+  advanceNoticeDays   Int       @default(5) @map("advance_notice_days")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  leaveRequests       LeaveRequest[]
+  leaveBalances       LeaveBalance[]
+
+  @@unique([level, type])
+  @@index([level])
+  @@index([type])
+  @@map("leave")
+}
+
+model LeaveRequest {
+  id          Int       @id @default(autoincrement())
+  accountId   Int       @map("account_id")
+  leaveId     Int       @map("leave_id")
+  startDate   DateTime  @map("start_date") @db.Date
+  endDate     DateTime  @map("end_date") @db.Date
+  totalDays   Int       @map("total_days")
+  reason      String?   @db.Text
+  status      String    @default("Pending") @db.VarChar(50)
+  reviewedBy  Int?      @map("reviewed_by")
+  reviewedAt  DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  reviewNotes String?   @map("review_notes") @db.Text
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account     Account   @relation("AccountLeaveRequests", fields: [accountId], references: [id], onDelete: Cascade)
+  leave       Leave     @relation(fields: [leaveId], references: [id], onDelete: Restrict)
+  reviewer    Account?  @relation("ReviewedBy", fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@index([accountId])
+  @@index([leaveId])
+  @@index([status])
+  @@index([startDate])
+  @@index([endDate])
+  @@index([reviewedBy])
+  @@map("leave_request")
+}
+
+model LeaveBalance {
+  id            Int       @id @default(autoincrement())
+  accountId     Int       @map("account_id")
+  leaveId       Int       @map("leave_id")
+  totalDays     Int       @default(0) @map("total_days")
+  usedDays      Int       @default(0) @map("used_days")
+  remainingDays Int       @default(0) @map("remaining_days")
+  year          Int       @default(2025)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  leave         Leave     @relation(fields: [leaveId], references: [id], onDelete: Restrict)
+
+  @@unique([accountId, leaveId, year])
+  @@index([accountId])
+  @@index([leaveId])
+  @@index([year])
+  @@map("leave_balance")
+}
+
