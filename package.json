@@ -1,0 +1,22 @@
+{
+  "name": "hr-system",
+  "version": "1.0.0",
+  "description": "HR System - Full Stack Application",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.js",
+    "build:server": "cd server && npm install && npm run build",
+    "build:web": "cd web && npm install && npm run build",
+    "start": "node scripts/start.js",
+    "start:server": "cd server && npm start",
+    "start:web": "cd web && npm start",
+    "install:all": "npm run install:server && npm run install:web",
+    "install:server": "cd server && npm install",
+    "install:web": "cd web && npm install",
+    "prisma:generate": "cd server && npm run prisma:generate"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
+

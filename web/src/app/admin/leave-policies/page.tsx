@@ -1127,7 +1127,7 @@ export default function AdminLeavePolicies() {
                   required
                   value={formData.level}
                   onChange={(e) =>
-                    setFormData({ ...formData, level: e.target.value })
+                    setFormData({ ...formData, level: e.target.value as 'Junior' | 'Senior' | 'Manager' })
                   }
                 >
                   <option value="Junior">Junior</option>

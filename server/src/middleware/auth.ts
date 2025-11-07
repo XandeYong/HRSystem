@@ -1,12 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
+import '../types/express'; // Import type augmentations
 
 export interface AuthRequest extends Request {
-  session: {
-    userId?: number;
-    accountId?: number;
-    email?: string;
-    role?: 'admin' | 'employee';
-  };
+  // Session type is augmented via express.d.ts module augmentation
+  // No need to override, just use the augmented Session type
 }
 
 export function requireAuth(

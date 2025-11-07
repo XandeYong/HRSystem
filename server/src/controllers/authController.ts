@@ -136,9 +136,10 @@ export async function forgotPassword(
     // This prevents email enumeration attacks
     if (!account) {
       // Still return success to prevent email enumeration
-      return res.json({
+      res.json({
         message: 'If an account with that email exists, a password reset code has been sent.',
       });
+      return;
     }
 
     // Generate a 6-digit reset code
