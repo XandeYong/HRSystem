@@ -88,7 +88,7 @@ export default function EmployeeLogin() {
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
                 <input
                   id="password"
-                  className="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg text-base transition-all outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/20 placeholder:text-gray-400"
+                  className="w-full px-4 py-3 pl-9 sm:pl-12 border border-gray-300 rounded-lg text-sm sm:text-base text-gray-900 transition-all outline-none focus:border-primary-600 focus:ring-2 focus:ring-primary-600/20 placeholder:text-gray-400 h-10 sm:h-12"
                   placeholder="••••••••"
                   required
                   autoComplete="current-password"

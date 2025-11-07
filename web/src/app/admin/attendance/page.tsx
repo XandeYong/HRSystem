@@ -160,6 +160,64 @@ export default function AdminAttendance() {
     }
   };
 
+  const handleExport = () => {
+    // Filter records based on search query
+    const filteredRecords = attendanceRecords.filter(record => {
+      if (!searchQuery) return true;
+      const name = record.account?.accountDetail?.fullName || '';
+      const email = record.account?.email || '';
+      return name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+             email.toLowerCase().includes(searchQuery.toLowerCase());
+    });
+
+    // Create CSV content
+    const headers = ['Employee Name', 'Email', 'Employee ID', 'Department', 'Date', 'Clock In', 'Clock Out', 'Status', 'Notes'];
+    const rows = filteredRecords.map(record => {
+      const employeeName = record.account?.accountDetail?.fullName || 'N/A';
+      const email = record.account?.email || 'N/A';
+      const employeeId = record.account?.employment?.employeeId || record.account?.employeeId || 'N/A';
+      const department = record.account?.employment?.department?.name || 'No Department';
+      const date = record.date || 'N/A';
+      const clockIn = record.clockIn || 'N/A';
+      const clockOut = record.clockOut || 'N/A';
+      const status = record.status || 'N/A';
+      const notes = record.notes || '';
+
+      // Escape commas and quotes in CSV
+      const escapeCSV = (value: string) => {
+        if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+          return `"${value.replace(/"/g, '""')}"`;
+        }
+        return value;
+      };
+
+      return [
+        escapeCSV(employeeName),
+        escapeCSV(email),
+        escapeCSV(employeeId),
+        escapeCSV(department),
+        escapeCSV(date),
+        escapeCSV(clockIn),
+        escapeCSV(clockOut),
+        escapeCSV(status),
+        escapeCSV(notes)
+      ].join(',');
+    });
+
+    const csvContent = [headers.join(','), ...rows].join('\n');
+
+    // Create blob and download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `attendance_${selectedDate.replace(/-/g, '_')}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-orange-50">
       {/* Header */}
@@ -407,7 +465,11 @@ export default function AdminAttendance() {
                 <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span>Add Record</span>
               </button>
-              <button className="border-2 border-primary-600 bg-white text-primary-600 px-6 py-3 rounded-lg font-semibold text-sm sm:text-base transition-all hover:bg-gray-50 hover:border-primary-700 flex items-center justify-center space-x-1.5 sm:space-x-2 flex-1 sm:flex-initial h-9 sm:h-10 lg:h-12">
+              <button 
+                onClick={handleExport}
+                disabled={loading || attendanceRecords.length === 0}
+                className="border-2 border-primary-600 bg-white text-primary-600 px-6 py-3 rounded-lg font-semibold text-sm sm:text-base transition-all hover:bg-gray-50 hover:border-primary-700 flex items-center justify-center space-x-1.5 sm:space-x-2 flex-1 sm:flex-initial h-9 sm:h-10 lg:h-12 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
                 <Download className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 <span className="hidden sm:inline">Export</span>
               </button>
